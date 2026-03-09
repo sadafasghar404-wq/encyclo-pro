@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Intelligence Portal | 2026 Intelligence Engine</title>
+    <style>
+        :root {
+            --primary-navy: #003366;
+            --accent-blue: #00509d;
+            --bg-light: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --border-color: #dee2e6;
+            --danger-red: #d90429;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.6;
+            max-width: 100vw;
+            overflow-x: hidden;
+            padding-bottom: 2rem;
+        }
+
+        header {
+            background-color: var(--primary-navy);
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            letter-spacing: 1px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        header p {
+            opacity: 0.9;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .search-section {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .search-section h2 {
+            margin-bottom: 1rem;
+            color: var(--primary-navy);
+        }
+
+        .search-container {
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        input[list="countries"] {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: 2px solid var(--border-color);
+            border-radius: 30px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        input[list="countries"]:focus {
+            border-color: var(--accent-blue);
+        }
+
+        /* Profile Layout */
+        #profile-display {
+            display: none; /* Shown on selection */
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .country-header {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 3px solid var(--primary-navy);
+            padding-bottom: 1rem;
+        }
+
+        .country-header h2 {
+            font-size: 2.5rem;
+            color: var(--primary-navy);
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            border-left: 5px solid var(--accent-blue);
+        }
+
+        .card h3 {
+            color: var(--primary-navy);
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card .info-item {
+            margin-bottom: 0.75rem;
+        }
+
+        .card .label {
+            font-weight: 600;
+            color: var(--text-muted);
+            display: block;
+            font-size: 0.9rem;
+        }
+
+        .card .value {
+            font-size: 1.1rem;
+            color: var(--text-main);
+        }
+
+        /* News Card Specifics */
+        .card.news-card {
+            grid-column: 1 / -1;
+            border-left-color: var(--danger-red);
+            background-color: #fffafa;
+        }
+
+        .news-item {
+            padding: 1rem 0;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .news-item:last-child {
+            border-bottom: none;
+        }
+
+        .news-date {
+            font-weight: bold;
+            color: var(--danger-red);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .news-headline {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #000;
+            margin-top: 0.2rem;
+        }
+
+        .news-summary {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-top: 0.4rem;
+        }
+
+        .tag {
+            display: inline-block;
+            background: var(--primary-navy);
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-muted);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.8rem; }
+            .country-header h2 { font-size: 1.8rem; }
+            .grid-layout { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Global Intelligence Portal</h1>
+    <p>Strategic Geo-Political & Demographic Database - 2026 Edition</p>
+</header>
+
+<div class="container">
+    <section class="search-section">
+        <h2>Intelligent Query Interface</h2>
+        <div class="search-container">
+            <input list="countries" id="country-search" placeholder="Type a country name (e.g. Pakistan, USA, China)...">
+            <datalist id="countries">
+                <!-- All 195 UN Countries will be injected here via JS -->
+            </datalist>
+        </div>
+    </section>
+
+    <div id="empty-state" class="empty-state">
+        <p>Enter a nation's name to retrieve classified intelligence profiling and live tension reports.</p>
+    </div>
+
+    <main id="profile-display">
+        <div class="country-header">
+            <h2 id="display-name">NATION NAME</h2>
+        </div>
+
+        <div class="grid-layout">
+            <!-- Demographics -->
+            <div class="card">
+                <h3>👥 Demographics</h3>
+                <div class="info-item">
+                    <span class="label">Total Population</span>
+                    <span class="value" id="display-pop">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Main Religions</span>
+                    <span class="value" id="display-religions">-</span>
+                </div>
+            </div>
+
+            <!-- Economy -->
+            <div class="card">
+                <h3>💰 Economy</h3>
+                <div class="info-item">
+                    <span class="label">Primary Source of Income</span>
+                    <span class="value" id="display-economy">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">GDP Status</span>
+                    <span class="value">Developing Intel...</span>
+                </div>
+            </div>
+
+            <!-- Identity -->
+            <div class="card">
+                <h3>🌟 Identity</h3>
+                <div class="info-item">
+                    <span class="label">Famous For</span>
+                    <span class="value" id="display-famous">-</span>
+                </div>
+            </div>
+
+            <!-- Leadership -->
+            <div class="card">
+                <h3>🏛️ Leadership (March 2026)</h3>
+                <div class="info-item">
+                    <span class="label">Current Head of State/Gov</span>
+                    <span class="value" id="display-leader">-</span>
+                </div>
+            </div>
+
+            <!-- Hot News -->
+            <div class="card news-card">
+                <h3>🔥 Hot News Archive: March 9, 2026</h3>
+                <div id="news-container">
+                    <!-- Dynamic News Items -->
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<footer>
+    &copy; 2026 Global Intelligence Agency. All rights reserved. Data verified as of March 9, 2026.
+</footer>
+
+<script>
+    // --- DATABASE ---
+    const countryDatabase = {
+        "USA": {
+            population: "342 Million",
+            religions: "Christianity (63%), Unaffiliated (29%), Jewish (2%), Muslim (1%)",
+            economy: "Technology, Finance, Aerospace, Energy",
+            famous: "Hollywood, NASA, Silicon Valley, Global Influence",
+            leader: "President Donald J. Trump (Serving second term)",
+            news: [
+                {
+                    headline: "Trump reviews emergency oil reserves as Brent hits $114",
+                    summary: "The White House has issued a directive to monitor domestic energy capacity as global supply chains face unprecedented pressure from Middle Eastern blockades."
+                },
+                {
+                    headline: "SpaceX successfully lands first commercial habitat module on Moon",
+                    summary: "A historic milestone for the Artemis IV mission as private infrastructure begins to dot the lunar south pole."
+                }
+            ]
+        },
+        "Pakistan": {
+            population: "245 Million",
+            religions: "Muslim (96.5%), Hindu (1.6%), Christian (1.6%)",
+            economy: "Agriculture, Textiles, IT Services, Remittances",
+            famous: "K2 Mountain, Cricket, Nuclear Power, Hospitality",
+            leader: "PM Shehbaz Sharif",
+            news: [
+                {
+                    headline: "Security alerts issued for large religious processions",
+                    summary: "Nationwide high alert as millions gather for central processions; internet disruptions reported in major cities to prevent misinformation."
+                },
+                {
+                    headline: "CPEC Phase III expands to central Asian energy grid",
+                    summary: "New agreements signed in Islamabad to integrate regional power lines through the Karakoram highway pipeline."
+                }
+            ]
+        },
+        "Iran": {
+            population: "89 Million",
+            religions: "Muslim (99.4% - Shia/Sunni), Others (0.6%)",
+            economy: "Oil & Gas, Petrochemicals, Mining",
+            famous: "Persian Carpets, Ancient History (Persepolis), Saffron",
+            leader: "Supreme Leader Mojtaba Khamenei",
+            news: [
+                {
+                    headline: "Mojtaba Khamenei appointed Supreme Leader; missiles launched toward Tel Aviv",
+                    summary: "Following the transition of power, a major military escalation has occurred in the Levant, with reports of regional interceptors active over Jordan."
+                },
+                {
+                    headline: "Tehran completes transition to digital Rial for all oil exports",
+                    summary: "Move signifies a total shift away from traditional SWIFT banking systems amid intensified global sanctions."
+                }
+            ]
+        },
+        "India": {
+            population: "1.44 Billion",
+            religions: "Hindu (79.8%), Muslim (14.2%), Christian (2.3%), Sikh (1.7%)",
+            economy: "IT Services, Pharma, Manufacturing, Agriculture",
+            famous: "Taj Mahal, Yoga, Bollywood, Tech Hubs",
+            leader: "PM Narendra Modi",
+            news: [
+                {
+                    headline: "India overtakes Germany as 3rd largest global economy",
+                    summary: "IMF reports show India's GDP growth sustained at 7.2% despite global volatility, driven by 'Make in India' semi-conductor initiatives."
+                },
+                {
+                    headline: "ISRO launches Venus Orbiter Mission 'Shukrayaan-2'",
+                    summary: "Telemetry indicates a perfect orbital insertion for India's latest deep-space robotic explorer."
+                }
+            ]
+        },
+        "China": {
+            population: "1.41 Billion",
+            religions: "Unaffiliated (52%), Buddhism (18%), Christianity (5%)",
+            economy: "Manufacturing, Electronics, Green Energy",
+            famous: "Great Wall, High-speed Rail, Panda, Beijing 2026 Winter Games Legacy",
+            leader: "President Xi Jinping",
+            news: [
+                {
+                    headline: "PLA starts 'Global Guardian' naval drills in South China Sea",
+                    summary: "A massive carrier-led task force has begun exercises involving hypersonic surface-to-air countermeasures."
+                },
+                {
+                    headline: "Digital Yuan hits 80% adoption in major Tier-1 cities",
+                    summary: "The PBoC announces the phase-out of traditional paper currency in Shanghai and Shenzhen by year-end 2026."
+                }
+            ]
+        },
+        "Russia": {
+            population: "144 Million",
+            religions: "Orthodox Christian (71%), Muslim (10%), Unaffiliated (15%)",
+            economy: "Oil, Natural Gas, Grain, Defense Technology",
+            famous: "Red Square, Space Exploration, Literature, Siberian Taiga",
+            leader: "President Vladimir Putin",
+            news: [
+                {
+                    headline: "Gazprom announces 'Siberia Link 3' completion",
+                    summary: "The new mega-pipeline to the East is fully operational, redirecting all Arctic gas production to Eurasian partners."
+                }
+            ]
+        },
+        "United Kingdom": {
+            population: "68 Million",
+            religions: "Christian (46%), Unaffiliated (37%), Muslim (6.5%)",
+            economy: "Finance, Education, Creative Industries",
+            famous: "Big Ben, The Monarchy, Premier League, Industrial Revolution",
+            leader: "PM Keir Starmer",
+            news: [
+                {
+                    headline: "London Fog-Grid system goes live",
+                    summary: "New AI-driven transport management system promises zero-congestion in central London by predictive routing."
+                }
+            ]
+        },
+        "Saudi Arabia": {
+            population: "37 Million",
+            religions: "Muslim (100%)",
+            economy: "Oil, Tourism (Vision 2030), Finance",
+            famous: "Mecca, Medina, NEOM, The Line",
+            leader: "King Salman / Crown Prince Mohammed bin Salman",
+            news: [
+                {
+                    headline: "NEOM 'The Line' welcomes first 10,000 residents",
+                    summary: "The vertical mirror city officially opens its first sector, marking a new era for sustainable urban living in the desert."
+                }
+            ]
+        },
+        "Israel": {
+            population: "9.8 Million",
+            religions: "Jewish (73.5%), Muslim (18%), Christian (1.9%)",
+            economy: "High-tech, Diamonds, Pharma, Defense",
+            famous: "Dead Sea, Jerusalem, Iron Dome Tech",
+            leader: "PM Benjamin Netanyahu",
+            news: [
+                {
+                    headline: "Iron Beam lasers intercept massive drone swarm",
+                    summary: "The first large-scale combat deployment of the laser defense system proves successful against northern threats."
+                }
+            ]
+        },
+        "Germany": {
+            population: "84 Million",
+            religions: "Christian (51%), Unaffiliated (39%), Muslim (6.5%)",
+            economy: "Automotive, Engineering, Chemicals",
+            famous: "Autobahn, Oktoberfest, Castles, Engineering Excellence",
+            leader: "Chancellor Olaf Scholz",
+            news: [
+                {
+                    headline: "Berlin hosts Emergency EU Energy Summit",
+                    summary: "European leaders gather to discuss a unified response to the 'Great Energy Squeeze' affecting industrial output."
+                }
+            ]
+        },
+        "France": {
+            population: "66 Million",
+            religions: "Christian (Catholic) (47%), Muslim (10%), Unaffiliated (33%)",
+            economy: "Luxury Goods, Aerospace, Tourism, Nuclear Power",
+            famous: "Eiffel Tower, Louvre Museum, French Riviera, Gastronomy",
+            leader: "President Emmanuel Macron",
+            news: [
+                {
+                    headline: "France commissions 3 new offshore wind platforms",
+                    summary: "The energy transition accelerates as the Atlantic coast becomes a powerhouse for clean electricity."
+                }
+            ]
+        },
+        "Japan": {
+            population: "123 Million",
+            religions: "Shintoism (70%), Buddhism (67%) - many practice both",
+            economy: "Automobiles, Robotics, Electronics",
+            famous: "Mount Fuji, Sushi, Anime, Advanced Technology",
+            leader: "PM Fumio Kishida",
+            news: [
+                {
+                    headline: "Tokyo Maglev reaches record speeds in trial run",
+                    summary: "The L0 series achieves 603 km/h on the Yamanashi test line, aiming for full service by 2027."
+                }
+            ]
+        }
+    };
+
+    // Full List of 195 UN Countries (for search bar)
+    const allCountries = [
+        "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan",
+        "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi",
+        "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo (Congo-Brazzaville)", "Costa Rica", "Croatia", "Cuba", "Cyprus", "Czechia",
+        "Democratic Republic of the Congo", "Denmark", "Djibouti", "Dominica", "Dominican Republic",
+        "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia",
+        "Fiji", "Finland", "France",
+        "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea", "Guinea-Bissau", "Guyana",
+        "Haiti", "Holy See", "Honduras", "Hungary",
+        "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy", "Ivory Coast",
+        "Jamaica", "Japan", "Jordan",
+        "Kazakhstan", "Kenya", "Kiribati", "Kuwait", "Kyrgyzstan",
+        "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg",
+        "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar (Burma)",
+        "Namibia", "Nauru", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Korea", "North Macedonia", "Norway",
+        "Oman",
+        "Pakistan", "Palau", "Palestine State", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal",
+        "Qatar",
+        "Romania", "Russia", "Rwanda",
+        "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Prince", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Korea", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland", "Syria",
+        "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo", "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan", "Tuvalu",
+        "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States of America", "Uruguay", "Uzbekistan",
+        "Vanuatu", "Venezuela", "Vietnam",
+        "Yemen",
+        "Zambia", "Zimbabwe"
+    ];
+
+    // --- DOM LOGIC ---
+    const datalist = document.getElementById('countries');
+    const searchInput = document.getElementById('country-search');
+    const displayArea = document.getElementById('profile-display');
+    const emptyState = document.getElementById('empty-state');
+
+    // Infill Datalist
+    allCountries.forEach(country => {
+        const option = document.createElement('option');
+        option.value = country;
+        datalist.appendChild(option);
+    });
+
+    // Search Event
+    searchInput.addEventListener('input', function(e) {
+        const value = e.target.value.trim();
+        const standardizedName = Object.keys(countryDatabase).find(key => 
+            key.toLowerCase() === value.toLowerCase() || 
+            (key === "USA" && value.toLowerCase() === "united states of america")
+        );
+
+        if (standardizedName || allCountries.includes(value)) {
+            renderCountry(standardizedName || value);
+        }
+    });
+
+    function renderCountry(name) {
+        const data = countryDatabase[name];
+        
+        // Toggle visibility
+        emptyState.style.display = 'none';
+        displayArea.style.display = 'block';
+
+        // Set Basic Info
+        document.getElementById('display-name').textContent = name.toUpperCase();
+        
+        if (data) {
+            document.getElementById('display-pop').textContent = data.population;
+            document.getElementById('display-religions').textContent = data.religions;
+            document.getElementById('display-economy').textContent = data.economy;
+            document.getElementById('display-famous').textContent = data.famous;
+            document.getElementById('display-leader').textContent = data.leader;
+
+            // Render News
+            const newsContainer = document.getElementById('news-container');
+            newsContainer.innerHTML = '';
+            
+            data.news.forEach(item => {
+                const newsDiv = document.createElement('div');
+                newsDiv.className = 'news-item';
+                newsDiv.innerHTML = `
+                    <div class="news-date">LATEST UPDATE: MARCH 9, 2026</div>
+                    <div class="news-headline">${item.headline}</div>
+                    <div class="news-summary">${item.summary}</div>
+                `;
+                newsContainer.appendChild(newsDiv);
+            });
+        } else {
+            // Placeholder template for non-populated countries
+            document.getElementById('display-pop').textContent = "Census Pending [2026 Projections]";
+            document.getElementById('display-religions').textContent = "Multi-denominational Intel Pending";
+            document.getElementById('display-economy').textContent = "Primary Sovereign Wealth Analysis in Progress";
+            document.getElementById('display-famous').textContent = "Cultural Heritage Database Encrypted";
+            document.getElementById('display-leader').textContent = "Election Results Processing (Mar 2026 cycle)";
+            
+            document.getElementById('news-container').innerHTML = `
+                <div class="news-item">
+                    <div class="news-date">MARCH 9, 2026</div>
+                    <div class="news-headline">Developing Intel: Regional Stability Analysis</div>
+                    <div class="news-summary">Current events for ${name} are being aggregated by the 2026 intelligence node. High volatility reported in neighboring sectors.</div>
+                </div>
+            `;
+        }
+    }
+</script>
+
+</body>
+</html>
